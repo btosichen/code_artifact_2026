@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>初級採購法自學闖關站</title>
+    <style>
+        /* ================= CSS 變數與基礎設定 ================= */
+        :root {
+            --primary: #2678E8;
+            --primary-light: #e9f0fd;
+            --secondary: #FF8A34;
+            --accent: #FFD84D;
+            --success: #32C997;
+            --danger: #FF6B6B;
+            --bg-blue: #F6FAFF;
+            --bg-yellow: #FFF9E6;
+            --bg-purple: #F5F0FF;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --white: #FFFFFF;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 24px rgba(38, 120, 232, 0.15);
+            --radius: 18px;
+            --radius-sm: 10px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-blue);
+            color: var(--text-main);
+            font-size: 18px;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 考前聲明跑馬燈 */
+        .disclaimer-bar {
+            background-color: var(--accent);
+            color: #554400;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        /* ================= 佈局與導覽列 ================= */
+        nav.sidebar {
+            width: 280px;
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 50px 20px 20px;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-logo span { font-size: 14px; color: var(--secondary); }
+
+        .nav-item {
+            display: block;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .nav-item:hover { background-color: var(--primary-light); color: var(--primary); }
+        .nav-item.active { background-color: var(--primary); color: var(--white); box-shadow: var(--shadow); }
+        .nav-item.special { background-color: var(--bg-yellow); color: var(--secondary); border-color: var(--accent); }
+
+        main.content {
+            margin-left: 280px;
+            margin-top: 35px; /* for disclaimer */
+            padding: 30px;
+            width: calc(100% - 280px);
+            max-width: 1000px;
+            padding-bottom: 100px;
+        }
+
+        .view-section { display: none; animation: fadeIn 0.4s ease; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ================= 元件樣式 ================= */
+        h1 { font-size: 32px; color: var(--primary); margin-bottom: 10px; }
+        h2 { font-size: 24px; color: var(--secondary); margin: 24px 0 16px; border-left: 5px solid var(--secondary); padding-left: 10px; }
+        h3 { font-size: 20px; color: var(--text-main); margin: 16px 0 10px; }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            border: 2px solid transparent;
+        }
+        .card:hover { box-shadow: var(--shadow-hover); }
+        .card.highlight { border-color: var(--accent); background-color: var(--bg-yellow); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 24px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            text-align: center;
+            text-decoration: none;
+            gap: 8px;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .btn-primary { background-color: var(--primary); color: var(--white); box-shadow: 0 4px 10px rgba(38,120,232,0.3); }
+        .btn-primary:hover { background-color: #1A5BB0; }
+        .btn-secondary { background-color: var(--secondary); color: var(--white); box-shadow: 0 4px 10px rgba(255,138,52,0.3); }
+        .btn-outline { background-color: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background-color: var(--primary-light); }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        .tag-blue { background-color: var(--primary-light); color: var(--primary); }
+        .tag-orange { background-color: #FFE5D1; color: var(--secondary); }
+
+        .progress-container {
+            background: #E0E0E0;
+            border-radius: 10px;
+            height: 12px;
+            width: 100%;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+
+        .alert { padding: 16px; border-radius: var(--radius-sm); margin-bottom: 20px; font-weight: bold; }
+        .alert-warning { background-color: #FFEEEE; color: var(--danger); border-left: 5px solid var(--danger); }
+        .alert-success { background-color: #E6FFF3; color: var(--success); border-left: 5px solid var(--success); }
+
+        /* ================= 互動記憶元件 ================= */
+        /* 1. 流程圖 */
+        .flow-container { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 20px 0; }
+        .flow-step {
+            background: var(--white); border: 2px solid var(--primary); border-radius: var(--radius-sm);
+            padding: 10px 20px; font-weight: bold; color: var(--primary); cursor: pointer;
+            transition: all 0.2s; position: relative; display: flex; align-items: center; justify-content: center;
+        }
+        .flow-step:hover, .flow-step.active { background: var(--primary); color: var(--white); }
+        .flow-detail { display: none; background: var(--primary-light); padding: 15px; border-radius: var(--radius-sm); margin-top: 10px; border: 1px dashed var(--primary); }
+        
+        /* 2. 紅綠燈 */
+        .traffic-light { display: flex; flex-direction: column; align-items: center; background: #333; padding: 20px; border-radius: 40px; width: 100px; margin: 0 auto; gap: 15px; box-shadow: inset 0 0 10px #000; }
+        .light-bulb { width: 60px; height: 60px; border-radius: 50%; opacity: 0.3; cursor: pointer; transition: 0.3s; box-shadow: inset 0 0 15px rgba(0,0,0,0.5); }
+        .light-bulb.red { background: var(--danger); }
+        .light-bulb.yellow { background: var(--accent); }
+        .light-bulb.green { background: var(--success); }
+        .light-bulb.active { opacity: 1; box-shadow: 0 0 20px currentColor; transform: scale(1.1); }
+        .light-desc { background: var(--white); padding: 15px; border-radius: var(--radius-sm); margin-top: 20px; text-align: center; border: 2px solid #ccc; min-height: 80px;}
+
+        /* 3. 翻轉卡 (A22) */
+        .flip-card { perspective: 1000px; height: 180px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: var(--radius-sm); padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: var(--shadow); }
+        .flip-card-front { background-color: var(--bg-blue); color: var(--primary); border: 2px solid var(--primary); }
+        .flip-card-back { background-color: var(--primary); color: white; transform: rotateY(180deg); }
+
+        /* ================= 測驗與錯題本 ================= */
+        .quiz-container { background: var(--white); border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow); }
+        .quiz-question { font-size: 22px; font-weight: bold; margin-bottom: 20px; color: var(--primary); }
+        .quiz-option {
+            display: block; width: 100%; text-align: left; padding: 16px; margin-bottom: 12px;
+            background: var(--bg-blue); border: 2px solid transparent; border-radius: var(--radius-sm);
+            font-size: 18px; cursor: pointer; transition: 0.2s;
+        }
+        .quiz-option:hover { background: #E1EDFF; }
+        .quiz-option.correct { background: #E6FFF3; border-color: var(--success); color: #007041; }
+        .quiz-option.wrong { background: #FFEEEE; border-color: var(--danger); color: #990000; }
+        .quiz-option:disabled { cursor: not-allowed; }
+        .quiz-feedback { margin-top: 20px; padding: 16px; border-radius: var(--radius-sm); display: none; }
+        .quiz-feedback.show { display: block; animation: fadeIn 0.3s; }
+        
+        .badge { display: inline-flex; flex-direction: column; align-items: center; padding: 10px; background: var(--bg-yellow); border: 2px solid var(--accent); border-radius: 50%; width: 100px; height: 100px; justify-content: center; margin: 10px; text-align: center; font-size: 14px; font-weight: bold; }
+        .badge span { font-size: 30px; margin-bottom: 5px; }
+        
+        /* 懸浮按鈕 */
+        .fab { position: fixed; bottom: 30px; right: 30px; width: 50px; height: 50px; background: var(--secondary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; box-shadow: var(--shadow-hover); z-index: 999; }
+
+        /* ================= 手機版 RWD ================= */
+        @media (max-width: 768px) {
+            body { flex-direction: column; font-size: 16px; }
+            nav.sidebar {
+                width: 100%; height: auto; position: relative; padding: 40px 15px 15px; 
+                display: flex; flex-wrap: wrap; gap: 5px; box-shadow: none; border-bottom: 1px solid #ddd;
+            }
+            .nav-logo { width: 100%; margin-bottom: 10px; }
+            .nav-item { flex: 1 1 calc(33% - 10px); text-align: center; padding: 10px 5px; font-size: 14px; }
+            main.content { margin-left: 0; width: 100%; padding: 20px; padding-bottom: 120px; margin-top: 30px; }
+            .grid-2 { grid-template-columns: 1fr; }
+            h1 { font-size: 26px; }
+            .btn { width: 100%; font-size: 16px; }
+            
+            /* 手機版底部導覽列 (簡化版) */
+            .mobile-bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; width: 100%; background: var(--white); box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 1000; }
+            .mobile-nav-btn { flex: 1; text-align: center; padding: 12px 0; color: var(--text-muted); font-size: 12px; font-weight: bold; border: none; background: transparent; }
+            .mobile-nav-btn.active { color: var(--primary); }
+            .mobile-nav-btn span { display: block; font-size: 20px; margin-bottom: 2px; }
+        }
+        @media (min-width: 769px) { .mobile-bottom-nav { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="disclaimer-bar">⚠️ 考前請以全國法規資料庫、工程會及訓練單位最新公告為準（112年起門檻已有調整）</div>
+
+    <!-- 左側導覽列 -->
+    <nav class="sidebar" id="sidebar">
+        <div class="nav-logo">
+            🏆 採購闖關站
+            <span>初級採購法 110-114 重點版</span>
+        </div>
+        <div class="progress-container" title="學習進度"><div class="progress-bar" id="nav-progress-bar"></div></div>
+        
+        <a class="nav-item active" onclick="app.navigate('home')">🏠 首頁與儀表板</a>
+        <a class="nav-item" onclick="app.navigate('ch0')">🗺️ 0. 考試地圖</a>
+        <a class="nav-item" onclick="app.navigate('ch1')">📌 1. 總則與分類</a>
+        <a class="nav-item" onclick="app.navigate('ch2')">💰 2. 金額與採購方式</a>
+        <a class="nav-item" onclick="app.navigate('ch3')">🛡️ 3. 限制性招標(第22條)</a>
+        <a class="nav-item" onclick="app.navigate('ch4')">📄 4. 招標文件與資格</a>
+        <a class="nav-item" onclick="app.navigate('ch5')">⚖️ 5. 決標與價格(第58條)</a>
+        <a class="nav-item" onclick="app.navigate('ch6')">⭐ 6. 最有利標與評選</a>
+        <a class="nav-item" onclick="app.navigate('ch7')">🏗️ 7. 履約管理與驗收</a>
+        <a class="nav-item" onclick="app.navigate('ch8')">⚔️ 8. 爭議與不良廠商</a>
+        <a class="nav-item" onclick="app.navigate('ch9')">🚨 9. 常見錯誤與廉政</a>
+        
+        <div style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 10px;">
+            <a class="nav-item special" onclick="app.navigate('review')">⚡ 考前 10 分鐘速成</a>
+            <a class="nav-item special" onclick="app.startMockExam()">🎓 20題隨機模擬考</a>
+            <a class="nav-item special" onclick="app.navigate('mistakes')" style="background-color: #FFEEEE; color: var(--danger); border-color: var(--danger);">💔 錯題本重練</a>
+        </div>
+    </nav>
+
+    <!-- 手機版底部導覽 -->
+    <div class="mobile-bottom-nav">
+        <button class="mobile-nav-btn active" onclick="app.navigate('home')"><span>🏠</span>首頁</button>
+        <button class="mobile-nav-btn" onclick="window.scrollTo(0,0); document.getElementById('sidebar').style.display='block';"><span>📖</span>章節</button>
+        <button class="mobile-nav-btn" onclick="app.startMockExam()"><span>🎓</span>模擬考</button>
+        <button class="mobile-nav-btn" onclick="app.navigate('mistakes')"><span>💔</span>錯題</button>
+    </div>
+
+    <!-- 主要內容區 -->
+    <main class="content">
+        
+        <!-- 首頁 -->
+        <section id="view-home" class="view-section active">
+            <div class="card highlight" style="text-align: center; padding: 40px 20px;">
+                <h1>歡迎來到初級採購法自學闖關站！</h1>
+                <p style="font-size: 20px; color: var(--text-muted); margin-bottom: 20px;">將 110–114 年重點筆記、法條與題型解析，轉化為互動闖關遊戲。</p>
+                <button class="btn btn-primary" onclick="app.navigate('ch0')" style="font-size: 22px; padding: 15px 40px;">🚀 從「考試地圖」開始挑戰</button>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📊 你的學習戰力</h3>
+                    <p>整體進度：<span id="home-progress-text" style="font-weight: bold; color: var(--primary);">0%</span></p>
+                    <div class="progress-container"><div class="progress-bar" id="home-progress-bar"></div></div>
+                    <p>錯題累積：<span id="home-mistakes-count" style="color: var(--danger); font-weight: bold;">0</span> 題</p>
+                    <div id="badges-container" style="display: flex; flex-wrap: wrap; margin-top: 10px;">
+                        <!-- 徽章動態產生 -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🔥 核心記憶法快速入口</h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                        <button class="btn btn-outline" onclick="app.navigate('ch2')">🚦 15/150 交通號誌記憶法</button>
+                        <button class="btn btn-outline" onclick="app.navigate('ch3')">🧰 第22條 救援工具箱</button>
+                        <button class="btn btn-outline" onclick="app.navigate('ch5')">⏸️ 第58條 80% 暫停鍵</button>
+                        <button class="btn btn-outline" onclick="app.navigate('ch9')">🔪 第14條 切蛋糕警報</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🏆 常考八大陷阱題</h3>
+                <ul style="padding-left: 20px; line-height: 1.8;">
+                    <li>原廠商履約良好，可以<b>直接續約</b>嗎？ (❌ 須看原招標文件有無擴充條款)</li>
+                    <li>最低標低於底價 80%，要<b>直接廢標</b>嗎？ (❌ 要先給說明或擔保機會)</li>
+                    <li>招標文件可以<b>指定特定品牌</b>嗎？ (❌ 原則不行，需以功能效益為主)</li>
+                    <li>未達公告金額可以<b>直接私下找廠商</b>嗎？ (❌ 仍須符合公開取得書面報價程序)</li>
+                    <li>投標文件有瑕疵就<b>絕對不能投標</b>？ (❌ 須依招標文件規定及瑕疵性質判斷)</li>
+                    <li>交給他人履行就是<b>違法轉包</b>？ (❌ 要區分「主要部分轉包」與「合法分包」)</li>
+                    <li>同類需求<b>拆成多案</b>以規避門檻？ (❌ 第14條嚴格禁止意圖規避)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 第 0 章：考試地圖 -->
+        <section id="view-ch0" class="view-section">
+            <h1>0. 考試地圖：先會判斷，再背條文</h1>
+            <div class="card highlight">
+                <h3>🎯 本章一句話：考題就像看病，先分類症狀，再找對應法條藥方。</h3>
+            </div>
+            
+            <h2>🗺️ 全題作答總流程：金招文審決履驗爭</h2>
+            <p>點擊下方步驟查看解題重點：</p>
+            <div class="flow-container" id="memory-flow">
+                <div class="flow-step" onclick="app.toggleFlow('flow-1')">1. 金 (金額)</div>
+                <div class="flow-step" onclick="app.toggleFlow('flow-2')">2. 招 (招標)</div>
+                <div class="flow-step" onclick="app.toggleFlow('flow-3')">3. 文 (文件)</div>
+                <div class="flow-step" onclick="app.toggleFlow('flow-4')">4. 審 (審標)</div>
+                <div class="flow-step" onclick="app.toggleFlow('flow-5')">5. 決 (決標)</div>
+                <div class="flow-step" onclick="app.toggleFlow('flow-6')">6. 履 (履約)</div>
+                <div class="flow-step" onclick="app.toggleFlow('flow-7')">7. 驗 (驗收)</div>
+                <div class="flow-step" onclick="app.toggleFlow('flow-8')">8. 爭 (爭議)</div>
+            </div>
+            <div id="flow-detail-box" class="flow-detail">請點擊上方流程節點。</div>
+
+            <h2>💡 快速判斷守則</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="tag tag-blue">題幹有「金額」</span>
+                    <p>先判斷小額、未達公告、公告、查核或巨額，這決定了程序嚴格度與是否需要上級監辦。</p>
+                </div>
+                <div class="card">
+                    <span class="tag tag-blue">題幹有「怎麼招」</span>
+                    <p>原則是公開招標。如果是限制性或選擇性，馬上找題目裡有沒有「法定要件」（如第22條各款）。</p>
+                </div>
+                <div class="card">
+                    <span class="tag tag-orange">題幹問「可不可以」</span>
+                    <p>特別注意法條是寫「得」(可以) 還是「應」(必須)；「原則」還是「例外」；有沒有需要「事前公告」或「寫在文件裡」。</p>
+                </div>
+                <div class="card">
+                    <span class="tag tag-orange">廠商有「問題」</span>
+                    <p>分清楚是「資格不符」、「履約違約」還是達到「第101條停權事由」，處理程序完全不同。</p>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="app.markChapterDone('ch0', 'ch1')" style="width: 100%; margin-top: 20px;">✅ 我了解地圖了，前往第一章</button>
+        </section>
+
+        <!-- 第 1 章：總則 -->
+        <section id="view-ch1" class="view-section">
+            <h1>1. 總則、適用範圍與採購分類</h1>
+            <div class="card highlight">
+                <h3>🎯 本章一句話：採購法是為了公平、公開、效率；任何事都不能「不當差別待遇」或「規避法規」。</h3>
+            </div>
+            
+            <div class="card">
+                <h3>📖 必背法條抓法</h3>
+                <ul>
+                    <li><b>第 1 條 (目的)：</b>公平、公開、效率、品質。</li>
+                    <li><b>第 2、3 條 (適用)：</b>機關、公立學校、公營事業。採購分三類：工程、財物、勞務。</li>
+                    <li><b>第 4 條 (補助)：</b>補助占半數以上 <b>且</b> 達公告金額以上，適用本法。</li>
+                    <li><b>第 6 條 (公平合理)：</b>維護公共利益，對廠商<b>不得無正當理由差別待遇</b>。</li>
+                    <li><b>第 14 條 (禁止規避)：</b>不得意圖規避採購法，將案件「化整為零」分批辦理。</li>
+                    <li><b>第 15 條 (利益迴避)：</b>本人、配偶、二親等以內親屬、共同生活家屬。</li>
+                </ul>
+            </div>
+
+            <h2>🧠 互動記憶：我配二親共同生活</h2>
+            <div class="card">
+                <p>採購人員辦理採購，遇到以下哪種親戚開的公司來投標，<b>必須迴避</b>？（請勾選）</p>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin: 15px 0;">
+                    <label><input type="checkbox" id="rel1"> 自己的配偶</label>
+                    <label><input type="checkbox" id="rel2"> 自己的親哥哥 (二親等血親)</label>
+                    <label><input type="checkbox" id="rel3" value="wrong"> 大學好室友 (無親戚關係，未共同生活)</label>
+                    <label><input type="checkbox" id="rel4"> 住在一起的乾媽 (共同生活家屬)</label>
+                    <label><input type="checkbox" id="rel5" value="wrong"> 堂叔 (四親等)</label>
+                </div>
+                <button class="btn btn-secondary" onclick="app.checkRelatives()">對答案</button>
+                <div id="rel-feedback" style="margin-top: 10px; font-weight: bold; color: var(--primary);"></div>
+            </div>
+
+            <div id="quiz-ch1"></div>
+            <button class="btn btn-primary" onclick="app.markChapterDone('ch1', 'ch2')" style="width: 100%;">✅ 完成第一章，前往第二章</button>
+        </section>
+
+        <!-- 第 2 章：金額門檻 -->
+        <section id="view-ch2" class="view-section">
+            <h1>2. 金額門檻與採購方式</h1>
+            <div class="card highlight">
+                <h3>🎯 本章一句話：金額決定命運！先看金額，再決定要用什麼程序。</h3>
+            </div>
+            
+            <div class="alert alert-warning">
+                ⚠️ <b>重要更新提醒：</b>112年起，中央機關小額採購調高為 15 萬，公告金額調高為 150 萬。考古題若出現舊數字請自行轉換思維。
+            </div>
+
+            <h2>🚦 互動記憶：15 / 150 交通號誌</h2>
+            <p>點擊紅綠燈查看不同金額門檻的規定：</p>
+            <div class="traffic-light">
+                <div class="light-bulb red" onclick="app.showLight('red')"></div>
+                <div class="light-bulb yellow" onclick="app.showLight('yellow')"></div>
+                <div class="light-bulb green" onclick="app.showLight('green')"></div>
+            </div>
+            <div id="light-desc" class="light-desc">請點擊上方燈號</div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3>💣 常見陷阱：未達公告金額 (黃燈區)</h3>
+                <p>很多人以為「未達公告金額」(例如 80萬) 就可以隨便找廠商議價。<b>錯！</b></p>
+                <p>依據《中央機關未達公告金額採購招標辦法》(第49條)，仍應優先辦理<b>「公開取得書面報價或企劃書」</b>，除非符合該辦法的例外條款並經機關首長核准。</p>
+            </div>
+
+            <div id="quiz-ch2"></div>
+            <button class="btn btn-primary" onclick="app.markChapterDone('ch2', 'ch3')" style="width: 100%;">✅ 完成第二章，前往第三章</button>
+        </section>
+
+        <!-- 第 3 章：限制性招標 -->
+        <section id="view-ch3" class="view-section">
+            <h1>3. 招標方式與第 22 條限制性招標</h1>
+            <div class="card highlight">
+                <h3>🎯 本章一句話：公告金額以上原則上「公開招標」。想用「限制性招標」？必須符合第22條各款嚴格條件！</h3>
+            </div>
+
+            <h2>🧰 第 22 條救援工具箱 (翻轉卡片記憶)</h2>
+            <p>口訣：「一無標、二獨家、三急難、四相容；六追加、七擴充；九十評選服務」。<br>點擊卡片看詳細條件與陷阱！</p>
+            
+            <div class="grid-3">
+                <!-- Card 1 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h2>第 1 款</h2><p>無人投標</p><span style="font-size: 12px;">(點擊翻面)</span>
+                        </div>
+                        <div class="flip-card-back">
+                            <p><b>條件：</b>前次公開/選擇招標無人投標或無合格標。<br><b>陷阱：</b>原招標內容及條件<b>不可有重大改變</b>。</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 4 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h2>第 4 款</h2><p>相容性</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p><b>條件：</b>原有設備之後續維修、零組件。<br><b>陷阱：</b>必須是「不可替代性」，且須向「原供應廠商」採購。</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 6 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h2>第 6 款</h2><p>追加工程</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p><b>條件：</b>原目的範圍內不可預見，另招標有重大不便，由原廠商辦理。<br><b>陷阱：</b>追加金額<b>不得逾原契約50%</b>。</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 7 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h2>第 7 款</h2><p>後續擴充 (最常考)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p><b>陷阱：</b>必須在<b>原招標公告及招標文件</b>中，就已經載明擴充的期間、金額或數量！事後覺得他做得好不能直接用此款。</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 9 & 10 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h2>第 9、10 款</h2><p>專業服務/設計</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p><b>條件：</b>專業、技術、資訊、設計競賽。<br><b>陷阱：</b>必須先經過「公開客觀評選」選出優勝者，才能跟他議價。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quiz-ch3" style="margin-top: 30px;"></div>
+            <button class="btn btn-primary" onclick="app.markChapterDone('ch3', 'ch4')" style="width: 100%;">✅ 完成第三章，前往第四章</button>
+        </section>
+
+        <!-- 第 4 章：文件與規格 -->
+        <section id="view-ch4" class="view-section">
+            <h1>4. 招標文件、規格、資格與保證金</h1>
+            <div class="card highlight">
+                <h3>🎯 本章一句話：規格跟資格都要「依功能需求訂定」，不可綁標或量身訂做。</h3>
+            </div>
+
+            <h2>⚖️ 規格與資格：可以這樣訂嗎？</h2>
+            <div class="grid-2">
+                <div class="card" style="border-top: 5px solid var(--danger);">
+                    <h3 style="color: var(--danger);">❌ 高風險 / 違法限制</h3>
+                    <ul>
+                        <li>直接規定「只能買某A牌電腦」。</li>
+                        <li>規定資本額要很高，但採購案很小。</li>
+                        <li>規定要「原廠授權書」(會限制代理商競爭)。</li>
+                        <li>不得登記領標廠商名稱。</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-top: 5px solid var(--success);">
+                    <h3 style="color: var(--success);">✅ 合法 / 合理做法</h3>
+                    <ul>
+                        <li>依功能或效益訂定規格 (例如：CPU要達到某跑分)。</li>
+                        <li>若真無法精確說明，必須加註<b>「或同等品」</b>。</li>
+                        <li>資格限制須與履約能力具關聯性及相當性。</li>
+                        <li>共同投標廠商得共同或單獨具備特定資格。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>💰 保證金口訣</h3>
+                <p><b>押標金：</b>確保廠商不亂投標。勞務採購「原則免收」；未達公告金額或議價「得免收」。若廠商借牌、造假，押標金<b>不予發還</b>。</p>
+                <p><b>履約保證金：</b>得標後繳交，確保好好做事。</p>
+            </div>
+
+            <div id="quiz-ch4"></div>
+            <button class="btn btn-primary" onclick="app.markChapterDone('ch4', 'ch5')" style="width: 100%;">✅ 完成第四章，前往第五章</button>
+        </section>
+
+        <!-- 第 5 章：決標與 80% -->
+        <section id="view-ch5" class="view-section">
+            <h1>5. 開標、審標、決標與價格</h1>
+            <div class="card highlight">
+                <h3>🎯 本章一句話：開標看家數，審標看資格，決標看底價。低標不代表一定得標！</h3>
+            </div>
+
+            <h2>⏸️ 互動記憶：第 58 條 80% 暫停鍵</h2>
+            <p>當最低標廠商的報價<b>低於底價的 80%</b> 時，機關的正確處理順序是什麼？(點擊順序)</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                <button class="btn btn-outline" id="btn-80-step1" onclick="app.step80(1)">步驟 1：直接宣布廢標？還是...</button>
+                <button class="btn btn-outline" id="btn-80-step2" onclick="app.step80(2)" disabled>步驟 2：等廠商回應後...</button>
+                <button class="btn btn-outline" id="btn-80-step3" onclick="app.step80(3)" disabled>步驟 3：最後決定...</button>
+            </div>
+            <div id="text-80-result" class="alert alert-success" style="display: none;">
+                <b>正確順序：</b><br>
+                1. 通知廠商提出說明或擔保 (絕不可直接廢標！)。<br>
+                2. 機關審查說明是否合理，或確認擔保是否妥當。<br>
+                3. 若合理則照價決標；若不合理且不願擔保，才「不決標給該廠商」(依序考慮次低標)。
+            </div>
+
+            <div class="card">
+                <h3>📉 減價規則 (第53、54條)</h3>
+                <ul>
+                    <li>最低標<b>超過底價</b>時：優先給最低標「優先減價」一次。</li>
+                    <li>還是超過：所有合格廠商「比減價格」，<b>不得逾三次</b>。</li>
+                    <li>若招標文件有預先限制減價次數，應依文件辦理。</li>
+                </ul>
+            </div>
+
+            <div id="quiz-ch5"></div>
+            <button class="btn btn-primary" onclick="app.markChapterDone('ch5', 'ch6')" style="width: 100%;">✅ 完成第五章，前往第六章</button>
+        </section>
+
+        <!-- 第 6 章：最有利標 -->
+        <section id="view-ch6" class="view-section">
+            <h1>6. 最有利標、評選與服務採購</h1>
+            <div class="card highlight">
+                <h3>🎯 本章一句話：最有利標不是「主觀選喜歡的」，而是依照客觀評選項目與權重算出來的。</h3>
+            </div>
+
+            <div class="card">
+                <h3>⭐ 最有利標的核心觀念</h3>
+                <ul>
+                    <li><b>不等於最高價：</b>綜合考量技術、品質、功能、商業條款及價格。</li>
+                    <li><b>必須客觀：</b>須依招標文件載明的評選項目、配分或權重（或序位法）辦理。</li>
+                    <li><b>評選委員：</b>有利益關係者應迴避。請託關說「不得」作為評選依據。</li>
+                    <li><b>適用時機：</b>不宜以最低標決標的異質採購。</li>
+                </ul>
+                <div class="alert alert-warning" style="margin-top: 15px;">
+                    <b>考題陷阱：</b>題目問「最有利標可否直接議價？」<br>
+                    解析：不行直接議。必須先經過「公開客觀評選」程序，選出優勝廠商後，才能依規定（如第22條第1項第9款）辦理議價。
+                </div>
+            </div>
+
+            <div id="quiz-ch6"></div>
+            <button class="btn btn-primary" onclick="app.markChapterDone('ch6', 'ch7')" style="width: 100%;">✅ 完成第六章，前往第七章</button>
+        </section>
+
+        <!-- 第 7 章：履約與驗收 -->
+        <section id="view-ch7" class="view-section">
+            <h1>7. 履約管理、契約變更與驗收</h1>
+            <div class="card highlight">
+                <h3>🎯 本章一句話：按合約辦事；「轉包」絕對禁止，「分包」可以；驗收不過不一定只能解約。</h3>
+            </div>
+
+            <h2>🔄 分包 vs. 轉包：差在哪？</h2>
+            <div class="grid-2">
+                <div class="card" style="border-left: 5px solid var(--danger);">
+                    <h3 style="color: var(--danger);">轉包 (第65條) = 違法</h3>
+                    <p>將契約之<b>「全部」</b>或其<b>「主要部分」</b>交由其他廠商代為履行。</p>
+                    <p><b>後果：</b>機關得解除契約、終止契約，並得要求損害賠償。</p>
+                </div>
+                <div class="card" style="border-left: 5px solid var(--success);">
+                    <h3 style="color: var(--success);">分包 (第67條) = 合法</h3>
+                    <p>將契約之<b>「非主要部分」</b>交由其他廠商代為履行。</p>
+                    <p><b>後果：</b>得標廠商仍應負完全之履約責任。這在營造業很常見 (如水電分包)。</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔍 驗收瑕疵處理 (第72條)</h3>
+                <p>廠商交來的東西有瑕疵，只能退貨嗎？不一定，依序考慮：</p>
+                <ol>
+                    <li><b>通知改善/重作：</b>給定期限改善。</li>
+                    <li><b>減價收受：</b>若瑕疵不妨礙安全及使用需求，亦無減少通常效用，經機關檢討<b>不必拆換或拆換確有困難者</b>，得於必要時減價收受。</li>
+                </ol>
+            </div>
+
+            <div id="quiz-ch7"></div>
+            <button class="btn btn-primary" onclick="app.markChapterDone('ch7', 'ch8')" style="width: 100%;">✅ 完成第七章，前往第八章</button>
+        </section>
+
+        <!-- 第 8 章：爭議與不良廠商 -->
+        <section id="view-ch8" class="view-section">
+            <h1>8. 異議、申訴、履約爭議與不良廠商</h1>
+            <div class="card highlight">
+                <h3>🎯 本章一句話：有爭議要找對救濟管道；第101條停權不是機關不高興就能發動。</h3>
+            </div>
+
+            <div class="card">
+                <h3>⚖️ 爭議救濟雙軌制</h3>
+                <table style="width: 100%; border-collapse: collapse; text-align: left; margin-top: 10px;">
+                    <tr style="background-color: var(--primary-light); border-bottom: 2px solid var(--primary);">
+                        <th style="padding: 10px;">爭議階段</th>
+                        <th style="padding: 10px;">救濟方法</th>
+                        <th style="padding: 10px;">向誰提出</th>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">招標、審標、決標<br><span style="font-size: 14px; color: var(--text-muted);">(還沒簽約前)</span></td>
+                        <td style="padding: 10px;"><b>異議</b> → <b>申訴</b><br>(達公告金額以上才能申訴)</td>
+                        <td style="padding: 10px;">異議：招標機關<br>申訴：採購申訴審議委員會</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px;">履約階段<br><span style="font-size: 14px; color: var(--text-muted);">(已經簽約了)</span></td>
+                        <td style="padding: 10px;"><b>調解</b>、仲裁、訴訟</td>
+                        <td style="padding: 10px;">調解：採購申訴審議委員會</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card" style="border-color: var(--danger);">
+                <h3>🚨 第 101 條：刊登政府採購公報 (停權)</h3>
+                <p>這是最嚴厲的處分（黑名單），要有法定事由。常見考點：</p>
+                <ul>
+                    <li>容許他人借用本人名義參加投標。</li>
+                    <li>偽造、變造投標文件。</li>
+                    <li>擅自減省工料情節重大。</li>
+                    <li><b>考點：</b>廠商履約有一般小瑕疵，不能直接用 101 條停權；必須符合法條列舉的「重大」事由。</li>
+                    <li><b>程序：</b>機關須先「通知」廠商 → 廠商可提「異議/申訴」 → 救濟駁回後才能「刊登」。</li>
+                </ul>
+            </div>
+
+            <div id="quiz-ch8"></div>
+            <button class="btn btn-primary" onclick="app.markChapterDone('ch8', 'ch9')" style="width: 100%;">✅ 完成第八章，前往第九章</button>
+        </section>
+
+        <!-- 第 9 章：錯誤態樣 -->
+        <section id="view-ch9" class="view-section">
+            <h1>9. 高頻錯誤採購態樣與廉政</h1>
+            <div class="card highlight">
+                <h3>🎯 本章一句話：考試最愛考「機關做錯的事」，避開這些雷區就是拿分關鍵。</h3>
+            </div>
+
+            <h2>🔪 互動記憶：第 14 條切蛋糕警報</h2>
+            <p>機關有 180 萬的電腦需求，為了不想辦理「公開招標」(150萬以上門檻)，承辦人把它拆成兩案各 90 萬辦理。這樣合法嗎？</p>
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button class="btn btn-danger" onclick="alert('❌ 答錯了！這違反第14條意圖規避採購法的規定。')" style="background-color: var(--danger); color: white;">合法，分批買比較快</button>
+                <button class="btn btn-success" onclick="alert('✅ 答對了！同年度同需求，刻意拆案規避門檻是違法的。若真有分批必要，應報上級核准，且總金額仍合併計算。')" style="background-color: var(--success); color: white;">不合法，這是規避</button>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>💣 必考的錯誤態樣總整理</h3>
+                    <ul style="padding-left: 20px;">
+                        <li>分批採購規避門檻 (第14條)。</li>
+                        <li>規格或資格量身訂做，限制競爭 (第26、36條)。</li>
+                        <li>未具第22條事由，圖方便直接用限制性招標。</li>
+                        <li>後續擴充，沒在「原公告與招標文件」先寫好就擴充。</li>
+                        <li>把「合法分包」誤認為「違法轉包」而處罰廠商。</li>
+                        <li>最低標低於底價80%，沒給說明機會就直接廢標 (第58條)。</li>
+                        <li>驗收、契約變更沒留紀錄。</li>
+                    </ul>
+                </div>
+                <div class="card" style="background-color: var(--primary-light);">
+                    <h3>⚖️ 廉政與利益 (第59條)</h3>
+                    <p>廠商不得以支付佣金、比例金、仲介費、後謝金或其他不正利益為條件，促成採購契約之簽訂。</p>
+                    <p>違反者，機關得終止或解除契約，並將<b>「2倍」</b>之不正利益自契約價款中扣除。</p>
+                </div>
+            </div>
+
+            <div id="quiz-ch9"></div>
+            <button class="btn btn-primary" onclick="app.markChapterDone('ch9', 'home')" style="width: 100%;">🎉 完成所有章節，回首頁看進度</button>
+        </section>
+        
+        <!-- 考前速成 -->
+        <section id="view-review" class="view-section">
+            <h1>⚡ 考前 10 分鐘快速記憶卡</h1>
+            <div class="card highlight" style="text-align: center;">
+                <h2 style="margin-top: 0; color: var(--danger);">進考場前，看這頁就夠了！</h2>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card"><span class="tag tag-orange">數字題</span> <b>15 / 150</b>：小額15萬以下；公告金額150萬。</div>
+                <div class="card"><span class="tag tag-orange">流程題</span> <b>金招文審決履驗爭</b>：解題先看金額，再看程序走到哪。</div>
+                <div class="card"><span class="tag tag-blue">第 14 條</span> <b>嚴禁切蛋糕</b>：不可意圖分批規避門檻。</div>
+                <div class="card"><span class="tag tag-blue">第 26 條</span> <b>規格勿綁標</b>：要依功能訂定，無法精確加「或同等品」。</div>
+                <div class="card"><span class="tag tag-blue">第 22-1-7</span> <b>後續擴充</b>：原招標公告及招標文件<b>必須已載明</b>。</div>
+                <div class="card"><span class="tag tag-blue">第 49 條</span> <b>未達公告</b>：要公開取得書面報價或企劃書。</div>
+                <div class="card"><span class="tag tag-blue">第 58 條</span> <b>80%防線</b>：低於底價80%先說明/擔保，不可直接廢標。</div>
+                <div class="card"><span class="tag tag-blue">第 65 條</span> <b>轉包必死</b>：主要部分交給別人=轉包(違法)。分包(合法)。</div>
+                <div class="card"><span class="tag tag-blue">第 72 條</span> <b>驗收瑕疵</b>：不防礙安全、不必拆換，可「減價收受」。</div>
+                <div class="card"><span class="tag tag-blue">第 101 條</span> <b>停權條件</b>：要符合列舉重大事由，不是機關不爽就行。</div>
+            </div>
+        </section>
+
+        <!-- 模擬考區 -->
+        <section id="view-mock" class="view-section">
+            <h1>🎓 模擬測驗區</h1>
+            <div id="mock-intro" class="card" style="text-align: center; padding: 40px;">
+                <h2>20 題隨機模擬考</h2>
+                <p>系統將從題庫隨機抽取 20 題情境題。<br>交卷後會顯示成績與落點分析。</p>
+                <button class="btn btn-secondary" onclick="app.startRealMock()" style="margin-top: 20px; font-size: 20px;">開始測驗</button>
+            </div>
+            <div id="mock-quiz-container" style="display: none;">
+                <div style="font-weight: bold; margin-bottom: 15px; color: var(--primary);">進度：<span id="mock-progress">1 / 20</span></div>
+                <div id="mock-question-area" class="quiz-container"></div>
+            </div>
+            <div id="mock-result" style="display: none;"></div>
+        </section>
+
+        <!-- 錯題本 -->
+        <section id="view-mistakes" class="view-section">
+            <h1>💔 錯題本重練</h1>
+            <div id="mistakes-container">
+                <div class="card"><p>載入中...</p></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 返回頂端 -->
+    <a href="#" class="fab" onclick="window.scrollTo(0,0); return false;" title="返回頂端">↑</a>
+
+    <!-- ================= JavaScript 邏輯 ================= -->
+    <script>
+        // 題庫 (35題，涵蓋8大核心)
+        const questionBank = [
+            // 第一章 總則
+            { id: 1, ch: 1, q: "關於採購法第1條立法目的，下列何者為非？", opts: ["提升採購效率", "確保採購品質", "保障本國廠商絕對得標", "建立公平公開之程序"], ans: 2, exp: "採購法目的為公平、公開、效率、品質，並無保障特定國籍廠商絕對得標之規定。", hook: "公平公開是王道" },
+            { id: 2, ch: 1, q: "某政府機關補助民間財團法人辦理活動採購，補助金額200萬元，占採購總金額 60%。該法人辦理採購是否適用採購法？", opts: ["不適用，因其為民間法人", "適用，因補助逾半且達公告金額", "由機關自行決定", "僅適用驗收規定"], ans: 1, exp: "第4條：補助占採購金額半數以上，且補助金額達公告金額以上者，適用本法。", hook: "過半又達標，法人也要管" },
+            { id: 3, ch: 1, q: "【核心題】採購人員辦理採購，若投標廠商之負責人為其配偶，是否應迴避？", opts: ["是，配偶屬利益迴避範圍", "否，依法令公平審查即可", "僅底價制定需迴避", "若機關首長同意則免迴避"], ans: 0, exp: "第15條：本人、配偶、三親等內血親或姻親(後修正為二親等)、共同生活家屬，涉及利益時應迴避。", hook: "我配二親共同生活" },
+            { id: 4, ch: 1, q: "【核心題】機關有一筆 200 萬的相同設備採購需求，為了避免適用公開招標程序，長官指示拆成兩案各 100 萬辦理。此舉是否合法？", opts: ["合法，增加辦理效率", "合法，首長核准即可", "不合法，違反不得規避之規定", "視有無廠商抗議而定"], ans: 2, exp: "第14條：機關不得意圖規避本法之適用，分批辦理採購。", hook: "嚴禁切蛋糕規避" },
+            
+            // 第二章 金額門檻
+            { id: 5, ch: 2, q: "依現行規定，中央機關「公告金額」為新臺幣多少元？", opts: ["100萬元", "150萬元", "200萬元", "5000萬元"], ans: 1, exp: "112年起，公告金額調整為150萬元。", hook: "藍燈公告150" },
+            { id: 6, ch: 2, q: "依現行規定，中央機關「小額採購」之金額門檻為？", opts: ["10萬元以下", "15萬元以下", "30萬元以下", "50萬元以下"], ans: 1, exp: "112年起，中央機關小額採購調高為15萬元以下。", hook: "綠燈小額15" },
+            { id: 7, ch: 2, q: "【核心題】辦理「未達公告金額」(例如 90萬) 之採購，機關是否可直接私下找一家廠商議價，完全不公開？", opts: ["可以，未達公告金額不受限制", "不可以，原則仍應公開取得書面報價或企劃書", "只要首長口頭答應即可", "僅限工程採購可以"], ans: 1, exp: "依中央機關未達公告金額採購招標辦法第2條，除有例外情形，應公開取得3家以上廠商之書面報價或企劃書。", hook: "未達公告也要公開徵求" },
+            { id: 8, ch: 2, q: "採購金額達到「查核金額」以上時，下列何項程序通常是必須的？", opts: ["免收押標金", "招標文件公開閱覽", "強制採用最有利標", "不得允許共同投標"], ans: 1, exp: "查核金額以上之工程採購(原則)，應辦理公開閱覽。", hook: "大案子要先給人看(公開閱覽)" },
+            
+            // 第三章 限制性招標 (A22)
+            { id: 9, ch: 3, q: "【核心題】機關委外清潔服務將到期，因原廠商履約良好，機關欲直接與其辦理續約。請問是否合法？", opts: ["合法，履約良好即為法定條件", "合法，為確保清潔品質不中斷", "不合法，除非原招標文件已載明後續擴充", "由需求單位決定即可"], ans: 2, exp: "第22條第1項第7款：必須在原招標公告及招標文件中已載明後續擴充之期間、金額或數量。", hook: "續約看舊約，沒寫不能擴" },
+            { id: 10, ch: 3, q: "機關第一次辦理公開招標，結果無人投標。若依第22條第1項第1款改採限制性招標，有何前提條件？", opts: ["須提高底價", "原招標內容及條件未經重大改變", "須先經工程會同意", "無任何條件直接議價"], ans: 1, exp: "第22條第1項第1款：無廠商投標或無合格標，且以原定招標內容及條件未經重大改變者為限。", hook: "無人投標可改，但條件不能變" },
+            { id: 11, ch: 3, q: "機關為擴充現有資訊系統，因相容性需要，必須向原廠商採購。此符合第22條哪一款？", opts: ["第1款", "第4款", "第6款", "第7款"], ans: 1, exp: "第22條第1項第4款：原有採購之後續維修、零組件供應、換裝或擴充，因相容或互通性之需要，必須向原供應廠商採購者。", hook: "相容找原廠是第4款" },
+            { id: 12, ch: 3, q: "機關委託辦理「專業服務」，欲採限制性招標與優勝廠商議價。依第22條第1項第9款，其前提為何？", opts: ["直接指定知名公司", "經公開客觀評選為優勝者", "以最低標決標", "只要預算夠即可"], ans: 1, exp: "第9款及第10款(設計競賽)均須經公開客觀評選為優勝者，方得採限制性招標議價。", hook: "專業服務先評選，選贏再議價" },
+            { id: 13, ch: 3, q: "工程履約中，發現因不可預見情況須追加工程，且另行招標有重大不便，欲交由原廠商辦理。依第22條第1項第6款，追加金額有何限制？", opts: ["無限制", "不得逾原主契約金額 20%", "不得逾原主契約金額 50%", "不得逾原主契約金額 80%"], ans: 2, exp: "第22條第1項第6款規定追加累計金額不得逾原主契約金額百分之五十。", hook: "追加工程不過半(50%)" },
+
+            // 第四章 文件與規格
+            { id: 14, ch: 4, q: "【核心題】機關採購投影機，招標文件直接寫「限購買 A 牌或 B 牌」，此做法是否適當？", opts: ["適當，確保品質", "適當，只要寫兩個以上品牌就不算限制競爭", "不適當，原則應以功能或效益訂定", "不適當，只能寫一個品牌"], ans: 2, exp: "第26條：應依功能或效益訂定，不得提及特定商標或供應者；若無法精確說明，須加註「或同等品」。", hook: "規格看功能，品牌同等品" },
+            { id: 15, ch: 4, q: "【核心題】廠商投標文件漏蓋了一個非關鍵的騎縫章，機關是否一律判定為不合格標？", opts: ["是，文件不全一律無效", "否，須視招標文件規定及瑕疵是否屬非重大情形", "是，為求公平", "交由其他投標廠商表決"], ans: 1, exp: "並非所有瑕疵皆為無效標。依採購法第50條及文件規定，若屬非重大瑕疵，部分情況得允許補正或不影響效力。", hook: "小瑕疵看規定，別一竿子打死" },
+            { id: 16, ch: 4, q: "勞務採購之押標金，依規定原則上應如何處理？", opts: ["必須收取", "原則免收", "視金額大小而定", "一律收取契約金額 10%"], ans: 1, exp: "第30條：勞務採購，得免收押標金、保證金。(實務上勞務原則免收)", hook: "勞務採購免押金" },
+            { id: 17, ch: 4, q: "發現廠商投標文件涉嫌偽造，其繳交之押標金應如何處理？", opts: ["全數發還", "不予發還", "發還一半", "轉為履約保證金"], ans: 1, exp: "第31條：偽造、變造投標、契約或履約相關文件，其所繳納之押標金，不予發還。", hook: "造假沒收押標金" },
+            { id: 18, ch: 4, q: "允許共同投標之案件，得標後共同投標廠商對機關負何種責任？", opts: ["各自負責", "依出資比例負責", "連帶負履約責任", "由代表廠商負全責"], ans: 2, exp: "第25條：共同投標廠商於得標後，應連帶負履行採購契約之責。", hook: "共同得標，連帶負責" },
+
+            // 第五章 決標與價格
+            { id: 19, ch: 5, q: "【核心題】最低標廠商之總標價低於底價之 80%，機關的正確處理方式為何？", opts: ["一律直接廢標", "直接決標給該廠商，替國家省錢", "先保留決標，通知廠商提出說明或擔保", "要求廠商無條件提高價格至 80%"], ans: 2, exp: "第58條：總標價低於底價百分之八十，機關認為顯不合理，有降低品質之虞，得限期通知提出說明或擔保。", hook: "低於80%先說明，別急著廢" },
+            { id: 20, ch: 5, q: "訂有底價之最低標決標，開標結果最低標價仍超過底價，依規定優先處置為何？", opts: ["直接廢標", "洽該最低標廠商減價一次", "所有廠商一起比減價格", "宣布底價"], ans: 1, exp: "第53條：最低標價超過底價時，得洽該最低標廠商減價一次；減價結果仍超過，再由所有合格廠商比減價格。", hook: "超底價，最低標先減一次" },
+            { id: 21, ch: 5, q: "承上題，所有合格廠商比減價格之次數，法定上限為何？", opts: ["不得逾二次", "不得逾三次", "不得逾五次", "無限制"], ans: 1, exp: "第53條：比減價格不得逾三次。但招標文件有特別規定者從其規定。", hook: "比減價格不過三" },
+            { id: 22, ch: 5, q: "開標時，發現有兩家廠商的投標文件是同一人送達，且筆跡雷同。機關應如何處理？", opts: ["視為競爭激烈，照常開標", "依第50條認定有影響採購公正之違反法令行為，不予開標或決標", "抽籤決定保留哪一家", "請廠商當場說明後放行"], ans: 1, exp: "第50條第1項第7款：其他影響採購公正之違反法令行為。重大異常關聯應不予開標/決標。", hook: "異常關聯不開標" },
+            
+            // 第六章 最有利標
+            { id: 23, ch: 6, q: "關於最有利標，下列敘述何者正確？", opts: ["一定是由報價最高的廠商得標", "評選委員可依個人主觀喜好直接指定", "須綜合考量技術、品質等，依客觀評選項目辦理", "適用於所有標準化產品之採購"], ans: 2, exp: "最有利標須依招標文件載明之評選項目、權重客觀辦理。異質採購較適用。", hook: "最有利標看綜合客觀項目" },
+            { id: 24, ch: 6, q: "評選委員會之組成，專家學者人數比例有何規定？", opts: ["無特別規定", "不得少於三分之一", "必須全為外部專家", "不得少於二分之一"], ans: 1, exp: "採購評選委員會組織準則：專家學者不得少於三分之一。", hook: "專家學者三分之一" },
+
+            // 第七章 履約與驗收
+            { id: 25, ch: 7, q: "【核心題】得標廠商將契約的「非主要部分」(例如油漆工程) 交由其他廠商代為履行，此行為屬於？", opts: ["違法轉包", "合法分包", "共同投標", "契約轉讓"], ans: 1, exp: "第67條：得將非主要部分分包，但得標廠商仍應負履約責任。與違法「轉包」(交出全部或主要部分)不同。", hook: "分包可以，轉包不行" },
+            { id: 26, ch: 7, q: "得標廠商若將工程「全部」交給其他公司施作，機關得採取何種措施？", opts: ["給予獎勵", "解除契約、終止契約，並得要求損害賠償", "只要完工即可，不予追究", "補簽分包同意書"], ans: 1, exp: "第66條：違反轉包規定者，機關得解除契約、終止契約，並得要求損害賠償。", hook: "違法轉包會解約" },
+            { id: 27, ch: 7, q: "廠商交貨經機關驗收發現有瑕疵，但不妨礙安全及使用需求，且拆換確有困難。機關可如何處理？", opts: ["一律全數退回解約", "只能要求無限期重作", "必要時得減價收受", "無條件照原價接收"], ans: 2, exp: "第72條：驗收結果不符，不妨礙安全及使用需求，亦無減少通常效用，經檢討不必拆換或拆換確有困難者，得於必要時減價收受。", hook: "不妨礙安全可減價收受" },
+            { id: 28, ch: 7, q: "機關辦理驗收，下列何者不宜作為主驗人？", opts: ["機關首長指派之人員", "採購單位之承辦人員", "需求單位之主管", "會計單位人員"], ans: 1, exp: "第71條及細則第91條：辦理採購之人員(承辦採購者)不得為所辦採購之主驗人或樣品及材料之檢驗人。", hook: "買的人不能自己主驗" },
+
+            // 第八章 爭議與不良廠商
+            { id: 29, ch: 8, q: "廠商對機關的招標文件內容有爭議，第一步的救濟程序為何？", opts: ["向法院提告", "向機關提出異議", "向工程會提出申訴", "找民意代表關說"], ans: 1, exp: "第75條：對招標文件、審標、決標有爭議，應先向招標機關提出「異議」。", hook: "招標爭議先提異議" },
+            { id: 30, ch: 8, q: "廠商履約時與機關發生「契約扣款金額」之爭議(履約爭議)，廠商得向採購申訴審議委員會申請何種程序？", opts: ["申訴", "異議", "調解", "仲裁"], ans: 2, exp: "第85條之1：履約爭議，得向採購申訴審議委員會申請「調解」。(申訴是針對招標/審標階段)", hook: "履約爭議找調解" },
+            { id: 31, ch: 8, q: "機關發現廠商有借牌投標之事實，擬將其刊登政府採購公報(停權)。在刊登前，機關必須先履行何種程序？", opts: ["直接刊登", "通知廠商，並給予異議機會", "先扣押廠商財產", "先召開記者會"], ans: 1, exp: "第101, 102條：應將事由「通知」廠商。廠商可提出異議；未提或駁回後，方可刊登。", hook: "停權前要先通知給救濟" },
+            { id: 32, ch: 8, q: "廠商交貨遲延了一天，機關極度不滿。請問機關可否「僅憑交貨遲延一天」將廠商依第101條刊登公報停權？", opts: ["可以，遲延就是違法", "不可以，不符合情節重大等法定停權事由", "可以，視機關首長心情", "可以，只要扣違約金就一定要停權"], ans: 1, exp: "第101條列舉之事由(如擅自減省工料情節重大、延誤履約期限情節重大等)。單純輕微延遲應依契約扣違約金，不必然達停權標準。", hook: "停權要看情節重大，不能隨便用" },
+            
+            // 第九章 錯誤態樣與廉政
+            { id: 33, ch: 9, q: "廠商以支付「後謝金」為條件，促成機關與其簽約。機關查獲後，除解約外，依第59條可自價款中扣除多少不正利益？", opts: ["同額", "2 倍", "3 倍", "5 倍"], ans: 1, exp: "第59條：得終止或解除契約，並將 2 倍之不正利益自契約價款中扣除。", hook: "不正利益扣2倍" },
+            { id: 34, ch: 9, q: "下列何者屬於「意圖規避公開招標」之錯誤態樣？", opts: ["將不同年度之不同需求分別辦理", "將同年度同性質之採購，無正當理由拆成數個小額案件辦理", "依預算法規分期編列預算", "將工程與勞務分別發包"], ans: 1, exp: "化整為零，將同批需求拆散以躲避金額門檻，是標準的規避行為。", hook: "無理由拆案就是規避" },
+            { id: 35, ch: 9, q: "採購人員處理廠商投標文件，發現有廠商把不該看的底價單夾在裡面。正確做法？", opts: ["裝作沒看到", "依第50條等相關規定處理(可能涉影響採購公正)", "私下退還廠商", "直接幫他抽掉"], ans: 1, exp: "發現異常或涉嫌違規情形，應留存紀錄並依採購法第50條、第101條等規定判斷處理，不可私下掩蓋。", hook: "發現異常依法辦理" }
+        ];
+
+        // 應用程式狀態管理
+        const app = {
+            data: {
+                progress: {}, // { ch0: true, ch1: false... }
+                mistakes: [], // [question_ids]
+                mockScores: []
+            },
+            currentView: 'home',
+            
+            init() {
+                // 讀取 localStorage
+                const saved = localStorage.getItem('procurement_app_data');
+                if (saved) {
+                    this.data = JSON.parse(saved);
+                }
+                
+                // 渲染各章節測驗
+                this.renderChapterQuizzes();
+                
+                // 更新 UI
+                this.updateUI();
+                
+                // 綁定事件
+                this.bindEvents();
+                
+                // 顯示初始畫面
+                this.navigate('home');
+            },
+
+            saveData() {
+                localStorage.setItem('procurement_app_data', JSON.stringify(this.data));
+                this.updateUI();
+            },
+
+            navigate(viewId) {
+                // 隱藏所有
+                document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.mobile-nav-btn').forEach(el => el.classList.remove('active'));
+                
+                // 顯示目標
+                const targetView = document.getElementById('view-' + viewId);
+                if (targetView) targetView.classList.add('active');
+                
+                // 更新導覽列狀態
+                const navItems = document.querySelectorAll(`.nav-item`);
+                navItems.forEach(item => {
+                    if (item.getAttribute('onclick').includes(`'${viewId}'`)) {
+                        item.classList.add('active');
+                    }
+                });
+
+                // 更新手機導覽列狀態
+                let mobileMap = {'home':0, 'mock':2, 'mistakes':3};
+                let mobIndex = mobileMap[viewId];
+                if(mobIndex !== undefined) {
+                    document.querySelectorAll('.mobile-nav-btn')[mobIndex].classList.add('active');
+                } else if(viewId.startsWith('ch')) {
+                    document.querySelectorAll('.mobile-nav-btn')[1].classList.add('active');
+                }
+
+                // 處理特殊頁面邏輯
+                if (viewId === 'mistakes') {
+                    this.renderMistakes();
+                }
+                
+                this.currentView = viewId;
+                window.scrollTo(0, 0);
+
+                // 手機版點擊後隱藏側邊欄
+                if (window.innerWidth <= 768) {
+                    document.getElementById('sidebar').style.display = 'none';
+                }
+            },
+
+            updateUI() {
+                // 計算進度 (共 10 章, ch0~ch9)
+                let completed = 0;
+                for (let i = 0; i <= 9; i++) {
+                    if (this.data.progress['ch' + i]) completed++;
+                }
+                const pct = Math.round((completed / 10) * 100);
+                
+                document.getElementById('home-progress-text').innerText = pct + '%';
+                document.getElementById('home-progress-bar').style.width = pct + '%';
+                document.getElementById('nav-progress-bar').style.width = pct + '%';
+                
+                document.getElementById('home-mistakes-count').innerText = this.data.mistakes.length;
+                
+                // 更新導覽列打勾
+                for (let i = 0; i <= 9; i++) {
+                    const nav = Array.from(document.querySelectorAll('.nav-item')).find(el => el.getAttribute('onclick').includes(`'ch${i}'`));
+                    if (nav) {
+                        if (this.data.progress['ch' + i] && !nav.innerText.includes('✅')) {
+                            nav.innerText = nav.innerText + ' ✅';
+                        }
+                    }
+                }
+
+                this.renderBadges();
+            },
+
+            markChapterDone(currentCh, nextCh) {
+                this.data.progress[currentCh] = true;
+                this.saveData();
+                if(nextCh) this.navigate(nextCh);
+            },
+
+            renderBadges() {
+                const container = document.getElementById('badges-container');
+                container.innerHTML = '';
+                
+                if (this.data.progress['ch2']) container.innerHTML += `<div class="badge"><span>🚦</span>門檻精算師</div>`;
+                if (this.data.progress['ch3']) container.innerHTML += `<div class="badge"><span>🧰</span>A22 救援王</div>`;
+                if (this.data.progress['ch5']) container.innerHTML += `<div class="badge"><span>⏸️</span>80% 冷靜者</div>`;
+                if (this.data.progress['ch7']) container.innerHTML += `<div class="badge"><span>🏗️</span>驗收大師</div>`;
+                
+                if(this.data.mockScores.length > 0) {
+                    let maxScore = Math.max(...this.data.mockScores);
+                    if (maxScore >= 80) container.innerHTML += `<div class="badge" style="border-color: var(--success);"><span>🏆</span>模擬考金牌</div>`;
+                }
+
+                if(container.innerHTML === '') {
+                    container.innerHTML = '<span style="color:var(--text-muted); font-size: 14px;">完成章節獲得徽章！</span>';
+                }
+            },
+
+            // ================= 互動記憶邏輯 =================
+            toggleFlow(stepId) {
+                document.querySelectorAll('.flow-step').forEach(el => el.classList.remove('active'));
+                event.target.classList.add('active');
+                
+                const texts = {
+                    'flow-1': '<b>金 (金額)：</b> 先看是小額、未達公告、公告金額、查核金額還是巨額。這決定了基本遊戲規則。',
+                    'flow-2': '<b>招 (招標)：</b> 原則公開招標。要用選擇性或限制性，趕快找第20、22條的條件有沒有滿足。',
+                    'flow-3': '<b>文 (文件)：</b> 規格要看功能、同等品；資格不能亂限制；保證金要不要收。',
+                    'flow-4': '<b>審 (審標)：</b> 檢查文件有沒有齊全，有沒有異常關聯、重大瑕疵或造假。',
+                    'flow-5': '<b>決 (決標)：</b> 最低標看有沒有低於 80%，超底價要減價；最有利標看評選客觀性。',
+                    'flow-6': '<b>履 (履約)：</b> 注意分包(合法)與轉包(違法)的差別，以及契約變更程序。',
+                    'flow-7': '<b>驗 (驗收)：</b> 驗收不過，優先想「改善、重作、減價收受」，不要動不動就解約。',
+                    'flow-8': '<b>爭 (爭議)：</b> 招標爭議提異議/申訴；履約爭議提調解。爛廠商刊公報(第101條)。'
+                };
+                
+                const box = document.getElementById('flow-detail-box');
+                box.innerHTML = texts[stepId];
+                box.style.display = 'block';
+                box.style.animation = 'fadeIn 0.3s';
+            },
+
+            showLight(color) {
+                document.querySelectorAll('.light-bulb').forEach(el => el.classList.remove('active'));
+                event.target.classList.add('active');
+                
+                const desc = document.getElementById('light-desc');
+                if(color === 'red') desc.innerHTML = '<b>🔴 查核金額以上 / 巨額：</b><br>程序最嚴格！公開閱覽是常態，上級機關監辦不可少，限制性招標核准層級高。';
+                if(color === 'yellow') desc.innerHTML = '<b>🟡 未達公告金額 (150萬以下)：</b><br>不能隨便議價！依第49條，原則應「公開取得書面報價或企劃書」。';
+                if(color === 'green') desc.innerHTML = '<b>🟢 小額採購 (15萬以下)：</b><br>程序最彈性，得不經公告逕洽廠商採購。但仍不可意圖規避分批辦理喔！';
+            },
+
+            checkRelatives() {
+                const c1 = document.getElementById('rel1').checked;
+                const c2 = document.getElementById('rel2').checked;
+                const c3 = document.getElementById('rel3').checked; // wrong
+                const c4 = document.getElementById('rel4').checked;
+                const c5 = document.getElementById('rel5').checked; // wrong
+
+                const box = document.getElementById('rel-feedback');
+                if (c1 && c2 && c4 && !c3 && !c5) {
+                    box.innerHTML = '✅ 答對了！本人、配偶、二親等內親屬(如哥)、共同生活家屬(如住一起的乾媽)都要迴避。室友和四親等堂叔不在此限。';
+                    box.style.color = 'var(--success)';
+                } else {
+                    box.innerHTML = '❌ 不完全正確。提示：配偶、二親等內親屬、共同生活家屬才要。室友跟較遠的親戚(堂叔)不用。';
+                    box.style.color = 'var(--danger)';
+                }
+            },
+
+            step80(step) {
+                if(step === 1) {
+                    document.getElementById('btn-80-step1').classList.replace('btn-outline', 'btn-primary');
+                    document.getElementById('btn-80-step2').disabled = false;
+                } else if(step === 2) {
+                    document.getElementById('btn-80-step2').classList.replace('btn-outline', 'btn-primary');
+                    document.getElementById('btn-80-step3').disabled = false;
+                } else if(step === 3) {
+                    document.getElementById('btn-80-step3').classList.replace('btn-outline', 'btn-primary');
+                    document.getElementById('text-80-result').style.display = 'block';
+                }
+            },
+
+            // ================= 測驗引擎 =================
+            renderChapterQuizzes() {
+                // 將題目分配到各章節
+                for (let i = 1; i <= 9; i++) {
+                    const container = document.getElementById(`quiz-ch${i}`);
+                    if (!container) continue;
+                    
+                    const chapterQs = questionBank.filter(q => q.ch === i);
+                    if (chapterQs.length === 0) continue;
+
+                    let html = `<div class="card"><h3>📝 本章自我測驗</h3>`;
+                    chapterQs.forEach((q, idx) => {
+                        html += `
+                            <div class="quiz-question-block" id="q-block-${q.id}" style="margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px dashed #ccc;">
+                                <div class="quiz-question">${idx + 1}. ${q.q}</div>
+                                <div class="options">
+                                    ${q.opts.map((opt, oIdx) => `
+                                        <button class="quiz-option" onclick="app.answerQuestion(${q.id}, ${oIdx}, this)">${String.fromCharCode(65+oIdx)}. ${opt}</button>
+                                    `).join('')}
+                                </div>
+                                <div class="quiz-feedback" id="feedback-${q.id}"></div>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                    container.innerHTML = html;
+                }
+            },
+
+            answerQuestion(qId, selectedIdx, btnElem) {
+                const q = questionBank.find(x => x.id === qId);
+                const block = document.getElementById(`q-block-${q.id}`);
+                const opts = block.querySelectorAll('.quiz-option');
+                const feedback = document.getElementById(`feedback-${q.id}`);
+
+                // 停用所有按鈕
+                opts.forEach(b => b.disabled = true);
+
+                if (selectedIdx === q.ans) {
+                    btnElem.classList.add('correct');
+                    feedback.className = 'quiz-feedback alert-success show';
+                    feedback.innerHTML = `✅ <b>答對了！</b><br>${q.exp}<br><span class="tag tag-orange" style="margin-top:10px;">記憶鉤子：${q.hook}</span>`;
+                    
+                    // 從錯題本移除 (若存在)
+                    this.data.mistakes = this.data.mistakes.filter(id => id !== qId);
+                } else {
+                    btnElem.classList.add('wrong');
+                    opts[q.ans].classList.add('correct'); // 顯示正確答案
+                    feedback.className = 'quiz-feedback alert-warning show';
+                    feedback.innerHTML = `❌ <b>答錯了！</b> 正確答案是 ${String.fromCharCode(65+q.ans)}。<br>${q.exp}<br><span class="tag tag-orange" style="margin-top:10px;">記憶鉤子：${q.hook}</span>`;
+                    
+                    // 加入錯題本
+                    if (!this.data.mistakes.includes(qId)) {
+                        this.data.mistakes.push(qId);
+                    }
+                }
+                this.saveData();
+            },
+
+            // ================= 模擬考邏輯 =================
+            mockState: {
+                questions: [], currentIndex: 0, score: 0, userAnswers: []
+            },
+
+            startMockExam() {
+                this.navigate('mock');
+                document.getElementById('mock-intro').style.display = 'block';
+                document.getElementById('mock-quiz-container').style.display = 'none';
+                document.getElementById('mock-result').style.display = 'none';
+            },
+
+            startRealMock() {
+                document.getElementById('mock-intro').style.display = 'none';
+                document.getElementById('mock-result').style.display = 'none';
+                
+                // 隨機抽取 20 題 (若題庫不足則全取)
+                let shuffled = [...questionBank].sort(() => 0.5 - Math.random());
+                this.mockState.questions = shuffled.slice(0, 20);
+                this.mockState.currentIndex = 0;
+                this.mockState.score = 0;
+                this.mockState.userAnswers = [];
+
+                document.getElementById('mock-quiz-container').style.display = 'block';
+                this.renderMockQuestion();
+            },
+
+            renderMockQuestion() {
+                const idx = this.mockState.currentIndex;
+                const q = this.mockState.questions[idx];
+                document.getElementById('mock-progress').innerText = `${idx + 1} / ${this.mockState.questions.length}`;
+
+                const html = `
+                    <div class="quiz-question">${idx + 1}. ${q.q}</div>
+                    <div class="options">
+                        ${q.opts.map((opt, oIdx) => `
+                            <button class="quiz-option" onclick="app.answerMock(${oIdx})">${String.fromCharCode(65+oIdx)}. ${opt}</button>
+                        `).join('')}
+                    </div>
+                `;
+                document.getElementById('mock-question-area').innerHTML = html;
+            },
+
+            answerMock(selectedIdx) {
+                const idx = this.mockState.currentIndex;
+                const q = this.mockState.questions[idx];
+                
+                // 記錄答案
+                this.mockState.userAnswers.push({ qId: q.id, selected: selectedIdx, correct: q.ans === selectedIdx });
+                
+                if (q.ans === selectedIdx) {
+                    this.mockState.score += (100 / this.mockState.questions.length);
+                    this.data.mistakes = this.data.mistakes.filter(id => id !== q.id);
+                } else {
+                    if (!this.data.mistakes.includes(q.id)) this.data.mistakes.push(q.id);
+                }
+
+                this.mockState.currentIndex++;
+                
+                if (this.mockState.currentIndex < this.mockState.questions.length) {
+                    this.renderMockQuestion();
+                } else {
+                    this.finishMock();
+                }
+            },
+
+            finishMock() {
+                document.getElementById('mock-quiz-container').style.display = 'none';
+                
+                let finalScore = Math.round(this.mockState.score);
+                this.data.mockScores.push(finalScore);
+                this.saveData();
+
+                let resultHtml = `
+                    <div class="card" style="text-align: center;">
+                        <h2 style="font-size: 36px; color: ${finalScore >= 80 ? 'var(--success)' : 'var(--danger)'}">${finalScore} 分</h2>
+                        <p>${finalScore >= 80 ? '🎉 太神啦！採購法大師！' : '💪 還差一點！建議去錯題本重練喔！'}</p>
+                        <button class="btn btn-primary" onclick="app.navigate('home')">回首頁</button>
+                        <button class="btn btn-outline" onclick="app.startMockExam()">再測一次</button>
+                    </div>
+                    <div class="card">
+                        <h3>📋 錯題解析</h3>
+                `;
+
+                const wrongAnswers = this.mockState.userAnswers.filter(a => !a.correct);
+                if (wrongAnswers.length === 0) {
+                    resultHtml += `<p>完美！一題都沒錯！</p>`;
+                } else {
+                    wrongAnswers.forEach(wa => {
+                        const q = questionBank.find(x => x.id === wa.qId);
+                        resultHtml += `
+                            <div style="margin-bottom: 15px; padding: 15px; background: #FFEEEE; border-radius: 10px;">
+                                <div style="font-weight:bold;">${q.q}</div>
+                                <div style="color: var(--danger); text-decoration: line-through;">你選：${q.opts[wa.selected]}</div>
+                                <div style="color: var(--success); font-weight: bold;">正解：${q.opts[q.ans]}</div>
+                                <div style="font-size: 14px; margin-top: 5px;">解析：${q.exp}</div>
+                            </div>
+                        `;
+                    });
+                }
+                resultHtml += `</div>`;
+                
+                const resDiv = document.getElementById('mock-result');
+                resDiv.innerHTML = resultHtml;
+                resDiv.style.display = 'block';
+            },
+
+            // ================= 錯題本邏輯 =================
+            renderMistakes() {
+                const container = document.getElementById('mistakes-container');
+                if (this.data.mistakes.length === 0) {
+                    container.innerHTML = `<div class="card" style="text-align:center; padding: 40px;"><h3>🎉 太棒了！目前沒有錯題！</h3><p>去模擬考挑戰一下吧！</p></div>`;
+                    return;
+                }
+
+                let html = `<div class="card"><h3>目前累積 ${this.data.mistakes.length} 題未熟練題目</h3><p>在這裡答對即可將其從錯題本移除。</p></div>`;
+                
+                this.data.mistakes.forEach(qId => {
+                    const q = questionBank.find(x => x.id === qId);
+                    if(!q) return;
+                    html += `
+                        <div class="card quiz-question-block" id="m-block-${q.id}">
+                            <span class="tag tag-orange">第 ${q.ch} 章</span>
+                            <div class="quiz-question" style="font-size:18px;">${q.q}</div>
+                            <div class="options">
+                                ${q.opts.map((opt, oIdx) => `
+                                    <button class="quiz-option" style="padding: 10px; font-size: 16px;" onclick="app.answerMistake(${q.id}, ${oIdx}, this)">${String.fromCharCode(65+oIdx)}. ${opt}</button>
+                                `).join('')}
+                            </div>
+                            <div class="quiz-feedback" id="m-feedback-${q.id}"></div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            },
+
+            answerMistake(qId, selectedIdx, btnElem) {
+                const q = questionBank.find(x => x.id === qId);
+                const block = document.getElementById(`m-block-${q.id}`);
+                const opts = block.querySelectorAll('.quiz-option');
+                const feedback = document.getElementById(`m-feedback-${q.id}`);
+
+                opts.forEach(b => b.disabled = true);
+
+                if (selectedIdx === q.ans) {
+                    btnElem.classList.add('correct');
+                    feedback.className = 'quiz-feedback alert-success show';
+                    feedback.innerHTML = `✅ <b>答對了！已從錯題本移除。</b><br>${q.exp}`;
+                    
+                    this.data.mistakes = this.data.mistakes.filter(id => id !== qId);
+                    this.saveData();
+                    
+                    // 1秒後淡出
+                    setTimeout(() => {
+                        block.style.opacity = '0';
+                        setTimeout(() => block.remove(), 300);
+                        if(this.data.mistakes.length === 0) this.renderMistakes();
+                    }, 1500);
+
+                } else {
+                    btnElem.classList.add('wrong');
+                    opts[q.ans].classList.add('correct');
+                    feedback.className = 'quiz-feedback alert-warning show';
+                    feedback.innerHTML = `❌ <b>還是錯囉！</b> 正確答案是 ${String.fromCharCode(65+q.ans)}。<br>${q.exp}`;
+                }
+            },
+
+            bindEvents() {
+                // 手機版選單切換邏輯 (簡易處理)
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth > 768) {
+                        document.getElementById('sidebar').style.display = 'block';
+                    } else if (this.currentView !== 'ch0' && this.currentView.startsWith('ch')===false) {
+                        // 在手機版非章節頁面，隱藏側邊欄
+                         document.getElementById('sidebar').style.display = 'none';
+                    }
+                });
+            }
+        };
+
+        // 啟動應用
+        window.onload = () => {
+            app.init();
+        };
+    </script>
+</body>
+</html>
